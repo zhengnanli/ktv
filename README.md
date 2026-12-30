@@ -80,7 +80,7 @@ make it.
 
 1. **[Download it](https://github.com/zhengnanli/ktv/releases/latest).** On Windows,
    take the `x64` file for an Intel or AMD PC, or `arm64` for a Windows on ARM PC.
-   On Linux, take the `linux-x64` file and unpack it. You can also
+   On Linux, take the `linux-x64` file and unpack it. On a Mac,
    [build it](#build-it).
 2. **Turn your speakers down.** Really.
 3. Open the file and press **Start**.
@@ -123,6 +123,7 @@ flowchart LR
 | --- | --- | --- |
 | Buffering, Windows | 17 ms | One USB interface at 48 kHz. The converters add a little more. |
 | Buffering, Linux | 13 to 16 ms | One USB display at 48 kHz. The USB driver held about 14 ms more. |
+| Buffering, macOS | 22 ms | A MacBook Pro's own mic and speakers at 48 kHz, with the sound muted. The converters add a little more. |
 | Processor time | About 3% of what's available | Two mics with every effect on, on one desktop PC |
 | Tuning | Within 0.1 cents of the note | Steady computer-made vowels |
 | Feedback guard | 6 to 8 dB more volume before howling | Three simulated rooms |
@@ -137,7 +138,9 @@ sudo apt install gcc libpipewire-0.3-dev libclang-dev libfontconfig1-dev pkg-con
 sudo pacman -S --needed base-devel pipewire clang fontconfig                          # Arch
 ```
 
-Then, on either system:
+On a Mac, install Xcode or its command line tools.
+
+Then, on any system:
 
 ```
 cargo build --release
@@ -146,6 +149,9 @@ cargo test --workspace
 
 The programs land in `target/release`. Each is a single file, for 64-bit
 Windows 10 or 11, or for a Linux desktop that plays its sound through PipeWire.
+
+On a Mac, run `scripts/bundle-macos.sh` instead and open `dist/KTV.app`. macOS asks for
+the microphone the first time you press **Start**. Allow it, then press **Start** again.
 
 <details>
 <summary>Windows on ARM, and other build notes</summary>
@@ -168,7 +174,7 @@ project, or set `CARGO_TARGET_DIR` to a short folder.
 | Folder | What it holds |
 | --- | --- |
 | `crates/ktv-dsp` | The effects. No operating system code. |
-| `crates/ktv-audio` | Live audio: `wasapi.rs` for Windows and `pipewire.rs` for Linux. |
+| `crates/ktv-audio` | Live audio: `wasapi.rs` for Windows, `coreaudio.rs` for macOS and `pipewire.rs` for Linux. |
 | `crates/ktv-app` | The control window. |
 | `crates/ktv-cli` | A command-line tool: `devices`, `presets`, `render`, `live` and `bench`. |
 
@@ -182,6 +188,9 @@ machines.
   KTV corrects for their clocks drifting apart, but that has only been simulated.
 - **ARM is new.** Its tests pass on a real ARM machine, but nobody has sung through
   it on an ARM PC yet.
+- **macOS is new.** One person has sung through it, on a MacBook Pro with a wired USB
+  headset. Bluetooth mics may not open, and they add too much delay anyway. If you plug in
+  headphones while you sing, press **Start** again.
 - **Linux is new.** It has run on real mics and speakers with the sound muted, but
   nobody has sung through it on Linux yet. The download needs Ubuntu 24.04, Debian 13,
   Fedora 40 or anything newer. On an older system with PipeWire 0.3.50 or later,

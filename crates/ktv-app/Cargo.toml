@@ -22,7 +22,12 @@ eframe = { version = "0.38", default-features = false, features = ["accesskit", 
 raw-window-handle = "0.6"
 windows-sys = { version = "0.61", features = ["Win32_System_Com", "Win32_UI_Controls_Dialogs"] }
 
-[target.'cfg(not(windows))'.dependencies]
+# Metal, because Apple has given up on OpenGL.
+[target.'cfg(target_os = "macos")'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "system_fonts", "wgpu"] }
+rfd = { version = "0.18", default-features = false }
+
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
 ashpd = { version = "0.14", default-features = false, features = ["async-io", "file_chooser"] }
 eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "system_fonts", "wayland", "x11"] }
 url = "2"

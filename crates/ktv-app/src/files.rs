@@ -145,7 +145,28 @@ mod dialog {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+mod dialog {
+    use std::path::PathBuf;
+
+    /// The dialog stands on its own.
+    pub fn owner(_: &eframe::Frame) -> isize {
+        0
+    }
+
+    /// Asks where to save if there is a name to suggest, and what to open if not.
+    /// `None` means the user changed their mind.
+    pub fn pick(name: Option<&str>, _: isize) -> Result<Option<PathBuf>, String> {
+        // macOS adds the ending itself, and asks before it replaces a file.
+        let dialog = rfd::FileDialog::new().add_filter("KTV sounds", &["ktv"]);
+        Ok(match name {
+            Some(name) => dialog.set_title("Save this sound").set_file_name(format!("{name}.ktv")).save_file(),
+            None => dialog.set_title("Load a sound").pick_file(),
+        })
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 mod dialog {
     use ashpd::desktop::ResponseError;
     use ashpd::desktop::file_chooser::{FileFilter, SelectedFiles};
@@ -238,7 +259,7 @@ mod tests {
         std::fs::remove_dir_all(folder).unwrap();
     }
 
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     #[test]
     fn a_missing_ending_is_added_unless_that_replaces_a_file() {
         let folder = folder("ending");

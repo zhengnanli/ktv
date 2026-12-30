@@ -37,6 +37,8 @@ impl Settings {
         let var = |name| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
         let base = if cfg!(windows) {
             var("APPDATA")
+        } else if cfg!(target_os = "macos") {
+            var("HOME").map(|home| home.join("Library/Application Support"))
         } else {
             var("XDG_CONFIG_HOME").or_else(|| Some(var("HOME")?.join(".config")))
         };

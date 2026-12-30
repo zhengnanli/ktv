@@ -4,11 +4,12 @@
 //! and `run`. Everything else in the project is portable.
 
 // PipeWire does this job itself, so on Linux only the tests use it.
-#[cfg(any(windows, test))]
+#[cfg(any(windows, target_os = "macos", test))]
 mod cushion;
 
 #[cfg_attr(windows, path = "wasapi.rs")]
-#[cfg_attr(not(windows), path = "pipewire.rs")]
+#[cfg_attr(target_os = "macos", path = "coreaudio.rs")]
+#[cfg_attr(not(any(windows, target_os = "macos")), path = "pipewire.rs")]
 mod backend;
 
 use ktv_dsp::{Engine, Meters, Params, Scope};
